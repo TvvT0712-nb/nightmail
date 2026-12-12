@@ -44,6 +44,22 @@ export function playCard(run,combat,i,target=0){
   if(card.kind==='vuln'&&foe)foe.vuln+=card.amt;
   if(card.kind==='mark'&&foe)foe.mark+=card.amt;
   if(card.kind==='str')combat.str+=card.amt;
+  if(card.kind==='pow'){combat.powers=combat.powers||[];combat.powers.push(card.name);
+    if(card.name.includes('Coupling'))combat.str+=1;
+    if(card.name.includes('Observation')){for(let k=0;k<1&&combat.draw.length;k++)combat.hand.push(combat.draw.pop());}
+    if(card.name.includes('Perpetual'))combat.energy+=1;
+    if(card.name.includes('Stationmaster'))combat.block+=8;
+    msg+=' power online';}
+  if(card.kind==='scry'){combat.scryed=(combat.scryed||0)+card.amt;
+    combat.draw.sort((a,b)=>(b.amt||0)-(a.amt||0));
+    if(combat.draw.length)combat.hand.push(combat.draw.pop());
+    msg+=` scry ${card.amt}, drew best`;}
+  if(card.kind==='link'){combat.linkNext=true;
+    if(combat.hand.length)combat.hand[0]={...combat.hand[0],color:card.color};
+    msg+=' next carriage couples';}
+  if(card.text.includes('ALL')){for(const f of combat.foes.slice(1)){if(f.hp>0)f.hp-=Math.round(card.amt*mult);}msg+=' splashes all foes';}
+  if(card.text.includes('twice')&&foe&&foe.hp>0){foe.hp-=Math.round(card.amt*mult);msg+=' second hit';}
+  if(card.text.includes('three times')&&foe&&foe.hp>0){foe.hp-=Math.round(card.amt*mult)*2;msg+=' two more hits';}
   if(link)msg+=' · COUPLED +50%';
   run.log.push(msg); return {ok:true,msg,link};
 }
