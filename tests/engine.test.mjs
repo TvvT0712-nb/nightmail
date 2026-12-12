@@ -40,6 +40,16 @@ test('combat: play spends steam, honest intent damage, reshuffle', () => {
   assert.equal(combat.hand.length, 5);
   assert.equal(combat.energy, 3);
 });
+test('every card kind resolves: atk blk draw energy heal weak vuln mark str pow scry link', () => {
+  const kinds = new Set(CARDS.map(c => c.kind));
+  for (const kind of kinds) {
+    const run = newRun(11), combat = newCombat(run);
+    const card = { ...CARDS.find(c => c.kind === kind), cost: 0 };
+    combat.hand = [card]; combat.energy = 3;
+    const r = playCard(run, combat, 0, 0);
+    assert.equal(r.ok, true, kind);
+  }
+});
 test('full run simulation: 200 combats never crash, hp bounded', () => {
   for (let seed = 1; seed <= 200; seed++) {
     const run = newRun(seed), combat = newCombat(run, seed % 5 === 0, seed % 17 === 0);
