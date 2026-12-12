@@ -1,8 +1,8 @@
 # NIGHTMAIL
 
-[![make.fun bounty](https://make.fun/badge/bounty/best-roguelike-deckbuilder-game-20261212-1600)](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600)
-[![rank](https://make.fun/badge/rank/best-roguelike-deckbuilder-game-20261212-1600/TvvT0712-nb/nightmail)](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600)
-[![reward](https://make.fun/badge/reward/best-roguelike-deckbuilder-game-20261212-1600)](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600)
+[![make.fun bounty](https://make.fun/badge/best-roguelike-deckbuilder-game-20261212-1600.svg)](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600)
+[![rank](https://make.fun/badge/best-roguelike-deckbuilder-game-20261212-1600/TvvT0712-nb/nightmail/rank.svg)](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600)
+[![reward](https://make.fun/badge/best-roguelike-deckbuilder-game-20261212-1600/TvvT0712-nb/nightmail/reward.svg)](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600)
 
 Bounty: https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600
 
