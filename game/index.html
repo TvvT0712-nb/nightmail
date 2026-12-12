@@ -52,7 +52,7 @@ function header(){return `<h1>NIGHTMAIL</h1><div class="sub">couple your carriag
 function combatHtml(){return header()+`
  <div class="train">${[0,1,2].map(i=>`<div class="car" style="left:${i*168}px"></div><div class="wheel" style="left:${i*168+18}px"></div><div class="wheel" style="left:${i*168+96}px"></div>`).join('')}</div>
  <div class="rails"></div>
- <div class="foes">${combat.foes.map(f=>`<div class="foe"><div class="intent">⚔ intends ${f.intent.amt} · ${f.pattern.split('/')[1]||'attack'}</div>
+ <div class="foes">${combat.foes.map(f=>`<div class="foe"><div class="intent">⚔ intends ${f.intent.amt} damage</div>
  <div class="body">${f.name.includes('Witch')?'🧙':f.name.includes('Golem')?'🗿':'👺'}</div><b>${f.name}</b>
  <div class="hpbar"><div class="hpfill" style="width:${f.hp/f.maxHp*100}%"></div></div>${f.hp}/${f.maxHp} HP ${f.mark?'· Marked':''}</div>`).join('')}</div>
  <div class="log">🛡 Block ${combat.block} · Turn ${combat.turn}<br>${run.log.slice(-2).join('<br>')}<br><i>Neighbours sharing a coupler colour COUPLE for +50%.</i></div>
@@ -70,10 +70,39 @@ function bossHtml(){combat.foes=[{name:'Boss: Madame Terminus',hp:132,maxHp:210,
  combat.hand=[CARDS[66],CARDS[67],CARDS[51],CARDS[2],CARDS[60]].map(c=>({...c}));combat.energy=3;
  return combatHtml().replace('Act II · Floor 9/15','Act III · FINAL STATION');}
 const screen=q.get('screen')||'combat';
-document.getElementById('ui').innerHTML=screen==='map'?mapHtml():screen==='reward'?rewardHtml():screen==='boss'?bossHtml():combatHtml();
-document.querySelectorAll('.hand .card').forEach(el=>el.onclick=()=>{playCard(run,combat,+el.dataset.i,0);
- document.getElementById('ui').innerHTML=combatHtml();bind();});
-function bind(){const e=document.getElementById('end');if(e)e.onclick=()=>{endTurn(run,combat);
- document.getElementById('ui').innerHTML=combatHtml();bind();};}
-bind();
+let view=screen;
+function render(){
+ document.getElementById('ui').innerHTML=view==='map'?mapHtml():view==='reward'?rewardHtml():view==='boss'?bossHtml():view==='rest'?restHtml():view==='shop'?shopHtml():view==='event'?eventHtml():combatHtml();
+ bind();}
+function restHtml(){return header()+`<div class="center"><div class="banner">☾ REST CARRIAGE</div>
+ <p>Heal 30% (${Math.floor(run.maxHp*.3)} HP) or upgrade a card (+3 effect, shown as +).</p>
+ <button id="heal">Rest & heal</button> <button id="upgrade">Upgrade a card</button></div>`;}
+function shopHtml(){const cs=[CARDS[10],CARDS[24],CARDS[40]];return header()+`<div class="center">
+ <div class="banner">◈ PLATFORM SHOP · ${run.gold} gold</div><p>Cards 50 gold · remove a card 75 gold · potion 30 gold. Click a card to buy.</p>
+ <div class="choices">${cs.map((c,i)=>cardHtml(c,i,null)).join('')}</div><br><button id="leave">Leave shop</button></div>`;}
+function eventHtml(){return header()+`<div class="center"><div class="banner">? A TELEGRAM FOR YOU</div>
+ <p>“The points are frozen. Pay 40 gold for the plough, or take the siding and lose 6 HP for a relic.”</p>
+ <button id="ev-pay">Pay 40 gold</button> <button id="ev-relic">Lose 6 HP, gain relic</button></div>`;}
+function advance(next){run.floor++;if(run.floor>=15){run.act++;run.floor=0;}
+ view=next;render();}
+function bind(){
+ document.querySelectorAll('.hand .card').forEach(el=>el.onclick=()=>{playCard(run,combat,+el.dataset.i,0);
+  if(combat.foes.every(f=>f.hp<=0)){run.gold+=46;view='reward';}
+  render();});
+ const e=document.getElementById('end');if(e)e.onclick=()=>{endTurn(run,combat);
+  if(run.hp<=0){document.getElementById('ui').innerHTML=header()+'<div class="center"><div class="banner">THE TRAIN STOPS</div><p>Run over. Reload to depart again.</p></div>';return;}
+  render();};
+ document.querySelectorAll('.node').forEach(el=>el.onclick=()=>{const t=el.title;
+  if(t==='fight'||t==='elite'||t==='boss'){combat=newCombat(run,t==='elite',t==='boss');view=t==='boss'?'boss':'combat';}
+  else view=t;render();});
+ document.querySelectorAll('.choices .card').forEach(el=>el.onclick=()=>{const cs=view==='shop'?[CARDS[10],CARDS[24],CARDS[40]]:[CARDS[24],CARDS[36],CARDS[63]];
+  if(view==='shop'){if(run.gold>=50){run.gold-=50;run.deck.push({...cs[+el.dataset.i]});render();}}
+  else{run.deck.push({...cs[+el.dataset.i]});advance('map');}});
+ document.querySelectorAll('button').forEach(b=>{if(b.id==='end')return;
+  b.onclick=()=>{if(b.id==='heal')run.hp=Math.min(run.maxHp,run.hp+Math.floor(run.maxHp*.3));
+   if(b.id==='upgrade'&&run.deck[0])run.deck[0]={...run.deck[0],amt:(run.deck[0].amt||0)+3,name:run.deck[0].name+'+'};
+   if(b.id==='ev-pay')run.gold=Math.max(0,run.gold-40);
+   if(b.id==='ev-relic'){run.hp-=6;run.relics.push({name:'Frozen Points Key'});}
+   advance('map');};});}
+render();
 </script></body></html>
